@@ -18,6 +18,8 @@ public class AppDbContext : DbContext
 
     public DbSet<ChatRoom> ChatRooms => Set<ChatRoom>();
 
+    public DbSet<Message> Messages => Set<Message>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>(entity =>
@@ -30,6 +32,23 @@ public class AppDbContext : DbContext
         {
             entity.Property(r => r.Name).IsRequired().HasMaxLength(80);
             entity.HasIndex(r => r.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<Message>(entity =>
+        {
+            entity.Property(m => m.Text).IsRequired().HasMaxLength(1000);
+
+            entity.HasOne(m => m.User)
+                .WithMany()
+                .HasForeignKey(m => m.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.ChatRoom)
+                .WithMany()
+                .HasForeignKey(m => m.ChatRoomId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(m => new { m.ChatRoomId, m.SentAt });
         });
     }
 }
